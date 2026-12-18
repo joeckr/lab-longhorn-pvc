@@ -1,5 +1,5 @@
 apiVersion: v2
-name: lab-longhorn-pvc
+name: longhorn-pvc
 description: >-
   Helm umbrella chart extending official Longhorn for Kubernetes clusters enforcing restricted Pod Security Standards
 type: application
