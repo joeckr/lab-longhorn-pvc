@@ -1,15 +1,15 @@
 [tools]
-betterleaks = "latest"
+betterleaks = "1.8.1"
 "go:github.com/google/addlicense" = "v1.2.0"
 trivy = "v0.74.0"
 helm = "v3.14.0"
 actionlint = "v1.7.1"
-shellcheck = "latest"
-zizmor = "latest"
-hk = "latest"
-pkl = "latest"
-tombi = "latest"
-yamllint = "latest"
+shellcheck = "0.11.0"
+zizmor = "1.30.1"
+hk = "2.0.1"
+pkl = "0.32.1"
+tombi = "1.5.5"
+yamllint = "1.38.0"
 
 [tasks.install]
 description = "Install tools, hook up hooks, configure repo settings, and prepare environment"
@@ -46,28 +46,28 @@ hk check --all
 description = "Build Helm chart dependencies"
 run = """
 helm repo add longhorn https://charts.longhorn.io --force-update
-helm dependency build chart/
+helm dependency build deploy/helm/
 """
 
 [tasks.helm-up]
 description = "Update Helm chart dependencies and Chart.lock"
 run = """
 helm repo add longhorn https://charts.longhorn.io --force-update
-helm dependency update chart/
+helm dependency update deploy/helm/
 """
 
 [tasks.helm-l]
 description = "Lint Helm chart"
 depends = ["helm-d"]
 run = """
-helm lint chart/
+helm lint deploy/helm/
 """
 
 [tasks.helm-t]
 description = "Render Helm chart templates to rendered.yaml"
 depends = ["helm-d"]
 run = """
-helm template longhorn chart/ --namespace longhorn-system > rendered.yaml
+helm template longhorn deploy/helm/ --namespace longhorn-system > rendered.yaml
 """
 
 [tasks.helm-ns]
@@ -80,7 +80,7 @@ kubectl apply -f manifests/namespace.yaml
 description = "Install or upgrade Longhorn Helm chart in longhorn-system"
 depends = ["helm-d", "helm-ns"]
 run = """
-helm upgrade --install longhorn chart/ --namespace longhorn-system
+helm upgrade --install longhorn deploy/helm/ --namespace longhorn-system
 """
 
 [tasks.helm-u]
@@ -94,6 +94,12 @@ helm uninstall longhorn --namespace longhorn-system
 description = "Port-forward Longhorn UI to http://localhost:8080"
 run = """
 kubectl -n longhorn-system port-forward svc/longhorn-frontend 8080:80
+"""
+
+[tasks.trivy-config]
+description = "Scan deploy/ for IaC misconfigurations with Trivy"
+run = """
+trivy config --severity CRITICAL,HIGH --exit-code 1 --skip-dirs deploy/helm/charts deploy
 """
 
 [tasks.trivy-fs]
