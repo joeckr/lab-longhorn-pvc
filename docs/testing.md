@@ -19,7 +19,7 @@ mise run helm-t
 # Run Trivy IaC misconfiguration scan across deploy/
 mise run trivy-config
 
-# Run all repository hook checks (yamllint, actionlint, zizmor, betterleaks, helm-lint, trivy-config, etc.)
+# Run all repository hook checks (yamllint, arbitre, zizmor, betterleaks, helm-lint, trivy-config, etc.)
 mise run check
 ```
 
